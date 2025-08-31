@@ -3,7 +3,9 @@ import { NextResponse } from 'next/server';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-export async function GET() {
-  // Delegate to NextAuth's signin flow to manage state/nonces securely
-  return NextResponse.redirect(new URL('/api/auth/signin?provider=google', process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000'));
+export async function GET(request) {
+  // Delegate to NextAuth's signin flow using the current origin
+  const url = new URL(request.url);
+  const dest = new URL('/api/auth/signin?provider=google', url.origin);
+  return NextResponse.redirect(dest);
 }

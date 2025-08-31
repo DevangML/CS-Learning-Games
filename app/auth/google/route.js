@@ -1,9 +1,11 @@
 import { NextResponse } from 'next/server';
 
 export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
 
-export async function GET() {
-  // OAuth not configured in this Next.js migration (Demo Mode supported)
-  return NextResponse.redirect(new URL('/?error=oauth_not_configured', process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000'));
+export async function GET(request) {
+  // Bridge legacy route to NextAuth sign-in
+  const url = new URL(request.url);
+  const dest = new URL('/api/auth/signin?provider=google', url.origin);
+  return NextResponse.redirect(dest);
 }
-

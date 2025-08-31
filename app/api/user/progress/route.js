@@ -3,6 +3,7 @@ import { getAuthUser } from '../../../../lib/api-helpers';
 import { getUserProgress, upsertUserProgress } from '../../../../lib/vercel-kv';
 
 export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
 
 export async function GET(request) {
   const user = await getAuthUser(request);
@@ -33,4 +34,3 @@ export async function POST(request) {
     return NextResponse.json({ error: e.message }, { status: 500 });
   }
 }
-
