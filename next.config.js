@@ -12,7 +12,35 @@ const nextConfig = {
         headers: [
           {
             key: 'Content-Security-Policy',
-            value: "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://accounts.google.com https://*.googleapis.com; frame-src 'self' https://accounts.google.com; connect-src 'self' https://*.googleapis.com https://accounts.google.com;",
+            value: "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://accounts.google.com https://*.googleapis.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; frame-src 'self' https://accounts.google.com; connect-src 'self' https://*.googleapis.com https://accounts.google.com;",
+          },
+          {
+            key: 'Permissions-Policy',
+            value: 'geolocation=(), microphone=(), camera=(), interest-cohort=()'
+          },
+          {
+            key: 'X-Content-Type-Options',
+            value: 'nosniff'
+          },
+          {
+            key: 'Referrer-Policy',
+            value: 'no-referrer'
+          },
+          {
+            key: 'X-Frame-Options',
+            value: 'DENY'
+          },
+          {
+            key: 'Cross-Origin-Opener-Policy',
+            value: 'same-origin'
+          },
+          {
+            key: 'Cross-Origin-Resource-Policy',
+            value: 'same-origin'
+          },
+          {
+            key: 'Timing-Allow-Origin',
+            value: '*'
           },
         ],
       },
@@ -20,6 +48,11 @@ const nextConfig = {
   },
   async rewrites() {
     return [
+      // Always serve SPA index for root path
+      {
+        source: '/',
+        destination: '/index.html',
+      },
       // Map legacy auth endpoints to App Router API routes
       {
         source: '/auth/:path*',

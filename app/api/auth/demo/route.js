@@ -1,10 +1,23 @@
 import { NextResponse } from 'next/server';
 import { encode, cookieOptions } from '../../../../lib/session';
 import { getUserById, createUser, updateUserLogin } from '../../../../lib/vercel-kv';
+import { rateLimit } from '../../../../lib/rate-limit';
+import { requireCsrf } from '../../../../lib/csrf';
+import { startServerTiming, applyServerTiming } from '../../../../lib/server-timing';
 
 export const runtime = 'nodejs';
 
-export async function POST() {
+export async function POST(request) {
+  const st = startServerTiming();
+  if (!requireCsrf(request)) {
+    const res = NextResponse.json({ error: 'Invalid CSRF token' }, { status: 403 });
+    return applyServerTiming(res, st);
+  }
+  const allowed = await rateLimit(request, 'auth-demo', 5, 60);
+  if (!allowed) {
+    const res = NextResponse.json({ error: 'Too many requests' }, { status: 429 });
+    return applyServerTiming(res, st);
+  }
   try {
     console.log('Demo auth POST request received');
     console.log('Environment check - SESSION_SECRET exists:', !!process.env.SESSION_SECRET);
@@ -30,10 +43,10 @@ export async function POST() {
 
     const res = NextResponse.json({ user, message: 'Demo mode activated' });
     res.headers.set('Set-Cookie', `auth_token=${token}; ${cookieOptions({})}`);
-    return res;
+    return applyServerTiming(res, st);
   } catch (e) {
     console.error('Demo auth error:', e.message, e.stack);
-    return NextResponse.json({ error: 'Demo setup failed', details: e.message }, { status: 500 });
+    const res = NextResponse.json({ error: 'Demo setup failed', details: e.message }, { status: 500 });
+    return applyServerTiming(res, st);
   }
 }
-

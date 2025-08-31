@@ -24,6 +24,9 @@ class GameRouter {
                 })
                 .route('/game', this.showGame.bind(this), {
                     title: 'SQL Mastery Quest - Practice Levels'
+                })
+                .route('/practice', this.showPractice.bind(this), {
+                    title: 'SQL Mastery Quest - Free SQL Practice'
                 });
         }
     }
@@ -83,6 +86,8 @@ class GameRouter {
     navigate(route) {
         if (route === '/' || route === '/game') {
             this.showGame();
+        } else if (route === '/practice') {
+            this.showPractice();
         } else if (window.router) {
             window.router.navigate(route);
         }
@@ -98,6 +103,45 @@ class GameRouter {
                 link.classList.add('active');
             }
         });
+    }
+
+    // Show practice view (free-form editor)
+    showPractice() {
+        // Hide blog and level selector; show editor area
+        const blogContainer = document.getElementById('blog-main');
+        if (blogContainer) blogContainer.style.display = 'none';
+
+        const levelSelector = document.getElementById('levelSelector');
+        if (levelSelector) levelSelector.style.display = 'none';
+
+        const roadmapHeader = document.getElementById('roadmapHeader');
+        if (roadmapHeader) roadmapHeader.style.display = 'none';
+
+        const dailyMissions = document.getElementById('dailyMissions');
+        if (dailyMissions) dailyMissions.style.display = 'none';
+
+        const gameStats = document.getElementById('gameStats');
+        if (gameStats) gameStats.style.display = 'block';
+
+        const userProfile = document.getElementById('userProfile');
+        if (userProfile) userProfile.style.display = 'block';
+
+        const gameArea = document.getElementById('gameArea');
+        if (gameArea) {
+            gameArea.classList.add('active');
+            gameArea.style.display = 'block';
+        }
+
+        // Update header text
+        const question = document.getElementById('currentQuestion');
+        if (question) question.textContent = 'Free SQL Practice — write any query below and run';
+
+        // Enable practice mode helpers
+        if (window.enablePracticeMode) window.enablePracticeMode();
+
+        // Nav active state
+        this.updateNavigation('/practice');
+        this.setTheoryNavVisible(false);
     }
 }
 

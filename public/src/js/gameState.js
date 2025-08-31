@@ -269,6 +269,9 @@ class GameStateManager {
                     if (this.authManager.loadDailyMissions) {
                         await this.authManager.loadDailyMissions();
                     }
+                    if (window.app && window.app.showNotification) {
+                        window.app.showNotification('🎯 Daily mission progress updated!', 'success');
+                    }
                 }
             }
         } catch (error) {

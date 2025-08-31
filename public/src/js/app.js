@@ -38,12 +38,26 @@ class SQLTutorApp {
         this.updateProgressDisplay();
         SchemaViewer.renderSchema();
         
+        // Add a gentle tip about forgiving casing
+        this.injectCasingTip();
         // Initialize SQL Editor with formatter
         this.initializeSQLEditor();
 
         // Set up routes and start router
         if (typeof this.setupRoutes === 'function') this.setupRoutes();
         if (window.router && typeof window.router.start === 'function') window.router.start();
+    }
+
+    // Inject a small tip below the editor for learner guidance
+    injectCasingTip() {
+        const editor = document.querySelector('.sql-editor');
+        if (!editor) return;
+        if (document.getElementById('casing-tip')) return;
+        const tip = document.createElement('div');
+        tip.id = 'casing-tip';
+        tip.style.cssText = 'margin:8px 0;color:#555;font-size:12px;';
+        tip.textContent = 'Tip: Table/column names are matched case-insensitively — focus on concepts.';
+        editor.parentNode.insertBefore(tip, editor.nextSibling);
     }
 
     // Render Level Selection
@@ -283,7 +297,7 @@ class SQLTutorApp {
     initializeSQLEditor() {
         if (window.SQLEditor) {
             this.sqlEditor = new SQLEditor('sqlInput', {
-                autoFormat: true,
+                autoFormat: false,
                 showSuggestions: true,
                 showErrors: true,
                 autoComplete: true

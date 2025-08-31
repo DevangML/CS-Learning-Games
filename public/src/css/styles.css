@@ -41,6 +41,40 @@
 }
 /* moved to public/src for Next.js */
 
+/* --- Results table (Practice/Execute) --- */
+.results-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 12px;
+  font-size: 14px;
+}
+.results-table thead th {
+  background: #f5f7fb;
+  color: #334;
+  text-align: left;
+  padding: 8px 10px;
+  border-bottom: 1px solid #e6e9f0;
+}
+.results-table tbody td {
+  padding: 8px 10px;
+  border-bottom: 1px solid #f0f2f7;
+}
+.results-table tbody tr:nth-child(odd) td {
+  background: #fbfcff;
+}
+
+/* Notifications (fallback) */
+.notification {
+  box-shadow: 0 6px 20px rgba(0,0,0,0.12);
+  border-radius: 8px;
+}
+
+/* Nav active state subtle emphasis */
+.nav-bar .nav-link.active {
+  background: rgba(33, 150, 243, 0.10);
+  border-radius: 8px;
+}
+
 * {
     margin: 0;
     padding: 0;
@@ -400,6 +434,61 @@ body::before {
     font-variant-ligatures: common-ligatures;
     tab-size: 4;
 }
+
+/* SQL suggestions dropdown */
+.sql-suggestions {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  background: var(--surface);
+  color: var(--text-high-contrast);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: 0 8px 24px color-mix(in srgb, black 30%, transparent);
+  max-height: 220px;
+  overflow-y: auto;
+  z-index: 2000;
+  display: none;
+  font-family: 'SF Mono', 'Monaco', 'Cascadia Code', 'Roboto Mono', monospace;
+  font-size: 14px;
+}
+
+.suggestion-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+}
+
+.suggestion-item:last-child { border-bottom: none; }
+.suggestion-item:hover,
+.suggestion-item.active { background: var(--surface-hover); }
+.suggestion-text { font-weight: 600; }
+.suggestion-desc { color: var(--secondary-text); font-size: 12px; margin-left: 12px; }
+
+/* SQL validation messages */
+.sql-errors {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  margin-top: 6px;
+  background: color-mix(in srgb, var(--warning) 16%, var(--surface));
+  border: 1px solid var(--warning);
+  border-radius: var(--radius-md);
+  padding: 8px 10px;
+  font-size: 12px;
+  z-index: 1500;
+}
+
+.sql-error-heading { font-weight: 700; margin-bottom: 4px; }
+.sql-error-heading.error { color: #ff6b6b; }
+.sql-error-heading.warning { color: #ffb020; }
+.sql-error-item { color: #ffb3b3; margin-left: 8px; }
+.sql-warning-item { color: #ffd280; margin-left: 8px; }
 
 .sql-input:focus-visible {
     outline: 2px solid var(--focus);
@@ -2041,4 +2130,69 @@ body::before {
         box-shadow: none;
         border: 1px solid black;
     }
+}
+
+
+/* Accessibility: Skip link */
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 8px;
+  background: #1976D2;
+  color: #fff;
+  padding: 8px 12px;
+  border-radius: 6px;
+  z-index: 10001;
+}
+.skip-link:focus { left: 8px; outline: none; }
+
+/* Theme toggling (light/dark) */
+body.theme-dark { background: #0f1116; color: #e5ecff; }
+body.theme-dark .container { background: transparent; }
+body.theme-dark .nav-bar .nav-link { color: #d7e3ff; }
+body.theme-dark .nav-bar .nav-link.active { background: rgba(100,140,255,0.18); }
+body.theme-dark .auth-card,
+body.theme-dark .level-card,
+body.theme-dark .daily-missions,
+body.theme-dark .blog-container,
+body.theme-dark .game-area,
+body.theme-dark .setup-card {
+  background: #141824;
+  color: #e5ecff;
+  border-color: #2a3042;
+}
+body.theme-dark .progress-bar { background: #223; }
+body.theme-dark .progress-fill { background: #64b5f6; }
+body.theme-dark .btn,
+body.theme-dark .btn-primary { background: #1565C0; color: #fff; }
+body.theme-dark .btn-secondary { background: #2a3042; color: #e5ecff; }
+
+/* Responsive tweaks */
+@media (max-width: 768px) {
+  .nav-bar { display: flex; flex-wrap: wrap; gap: 6px; }
+  .nav-bar .nav-link { padding: 6px 10px; }
+  .level-selector { grid-template-columns: 1fr !important; }
+  .game-area { display: block; }
+  .schema-viewer { margin-bottom: 10px; }
+  .sql-editor .sql-input { min-height: 140px; }
+}
+
+
+/* Mobile navigation */
+.nav-toggle { display: none; }
+@media (max-width: 768px) {
+  .nav-toggle { display: inline-block; background: #1976D2; color:#fff; border:none; padding:6px 10px; border-radius:6px; }
+  body:not(.mobile-nav-open) .nav-bar .nav-link { display: none; }
+  body.mobile-nav-open .nav-bar { display: flex; flex-direction: column; align-items:flex-start; gap:8px; }
+  body.mobile-nav-open .nav-bar .nav-link { display: inline-block; }
+}
+
+/* Results table scroll on small screens */
+.table-scroll { overflow-x: auto; }
+
+/* Game area responsive stacking */
+@media (max-width: 900px) {
+  .game-area { display: block; }
+  .schema-viewer { width: 100% !important; margin-bottom: 12px; }
+  .question-area { width: 100% !important; }
 }

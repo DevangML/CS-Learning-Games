@@ -3,7 +3,7 @@ class SQLEditor {
     constructor(textareaId, options = {}) {
         this.textarea = document.getElementById(textareaId);
         this.options = {
-            autoFormat: true,
+            autoFormat: false,
             showSuggestions: true,
             showErrors: true,
             autoComplete: true,
@@ -15,6 +15,8 @@ class SQLEditor {
         this.currentSuggestionIndex = -1;
         this.suggestionBox = null;
         this.errorBox = null;
+        this.inputTimer = null;
+        this.formatTimer = null;
         
         this.init();
     }
@@ -38,20 +40,7 @@ class SQLEditor {
     createSuggestionBox() {
         this.suggestionBox = document.createElement('div');
         this.suggestionBox.className = 'sql-suggestions';
-        this.suggestionBox.style.cssText = `
-            position: absolute;
-            background: white;
-            border: 1px solid #ccc;
-            border-radius: 4px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-            max-height: 200px;
-            overflow-y: auto;
-            z-index: 1000;
-            display: none;
-            font-family: 'Courier New', monospace;
-            font-size: 14px;
-        `;
-        
+
         this.textarea.parentNode.style.position = 'relative';
         this.textarea.parentNode.appendChild(this.suggestionBox);
     }
@@ -59,22 +48,8 @@ class SQLEditor {
     createErrorBox() {
         this.errorBox = document.createElement('div');
         this.errorBox.className = 'sql-errors';
-        this.errorBox.style.cssText = `
-            position: absolute;
-            top: 100%;
-            left: 0;
-            right: 0;
-            background: #fff3cd;
-            border: 1px solid #ffeaa7;
-            border-radius: 4px;
-            padding: 8px;
-            margin-top: 4px;
-            font-size: 12px;
-            color: #856404;
-            display: none;
-            z-index: 999;
-        `;
-        
+        this.errorBox.style.display = 'none';
+
         this.textarea.parentNode.appendChild(this.errorBox);
     }
 
@@ -106,16 +81,14 @@ class SQLEditor {
     }
 
     handleInput() {
+        if (this.inputTimer) clearTimeout(this.inputTimer);
+        if (this.formatTimer) clearTimeout(this.formatTimer);
+        this.inputTimer = setTimeout(() => {
+            if (this.options.showSuggestions) this.updateSuggestions();
+            if (this.options.showErrors) this.validateQuery();
+        }, 120);
         if (this.options.autoFormat) {
-            this.formatQuery();
-        }
-        
-        if (this.options.showSuggestions) {
-            this.updateSuggestions();
-        }
-        
-        if (this.options.showErrors) {
-            this.validateQuery();
+            this.formatTimer = setTimeout(() => this.formatQuery(), 250);
         }
     }
 
@@ -178,23 +151,14 @@ class SQLEditor {
         this.suggestions.forEach((suggestion, index) => {
             const item = document.createElement('div');
             item.className = 'suggestion-item';
-            item.style.cssText = `
-                padding: 8px 12px;
-                cursor: pointer;
-                border-bottom: 1px solid #eee;
-                display: flex;
-                justify-content: space-between;
-                align-items: center;
-            `;
             
             const textSpan = document.createElement('span');
             textSpan.textContent = suggestion.text;
-            textSpan.style.fontWeight = 'bold';
+            textSpan.className = 'suggestion-text';
             
             const descSpan = document.createElement('span');
             descSpan.textContent = suggestion.description;
-            descSpan.style.color = '#666';
-            descSpan.style.fontSize = '12px';
+            descSpan.className = 'suggestion-desc';
             
             item.appendChild(textSpan);
             item.appendChild(descSpan);
@@ -222,19 +186,10 @@ class SQLEditor {
     }
 
     positionSuggestionBox() {
-        const rect = this.textarea.getBoundingClientRect();
-        const cursorPosition = this.textarea.selectionStart;
-        const query = this.textarea.value.substring(0, cursorPosition);
-        const lines = query.split('\n');
-        const currentLine = lines[lines.length - 1];
-        
-        // Calculate position based on cursor
-        const lineHeight = parseInt(getComputedStyle(this.textarea).lineHeight);
-        const top = rect.top + (lines.length - 1) * lineHeight;
-        
-        this.suggestionBox.style.top = `${top}px`;
-        this.suggestionBox.style.left = `${rect.left}px`;
-        this.suggestionBox.style.width = `${rect.width}px`;
+        // Anchor below the input, full width within the editor container
+        this.suggestionBox.style.top = 'calc(100% + 6px)';
+        this.suggestionBox.style.left = '0';
+        this.suggestionBox.style.right = '0';
     }
 
     selectNextSuggestion() {
@@ -253,9 +208,9 @@ class SQLEditor {
         const items = this.suggestionBox.querySelectorAll('.suggestion-item');
         items.forEach((item, index) => {
             if (index === this.currentSuggestionIndex) {
-                item.style.backgroundColor = '#e3f2fd';
+                item.classList.add('active');
             } else {
-                item.style.backgroundColor = 'white';
+                item.classList.remove('active');
             }
         });
     }
@@ -306,16 +261,16 @@ class SQLEditor {
         let errorHtml = '';
         
         if (validation.errors.length > 0) {
-            errorHtml += '<div style="color: #d32f2f; margin-bottom: 4px;"><strong>Errors:</strong></div>';
+            errorHtml += '<div class="sql-error-heading error"><strong>Errors:</strong></div>';
             validation.errors.forEach(error => {
-                errorHtml += `<div style="color: #d32f2f; margin-left: 8px;">• ${error}</div>`;
+                errorHtml += `<div class="sql-error-item">• ${error}</div>`;
             });
         }
         
         if (validation.warnings.length > 0) {
-            errorHtml += '<div style="color: #f57c00; margin-bottom: 4px;"><strong>Warnings:</strong></div>';
+            errorHtml += '<div class="sql-error-heading warning"><strong>Warnings:</strong></div>';
             validation.warnings.forEach(warning => {
-                errorHtml += `<div style="color: #f57c00; margin-left: 8px;">• ${warning}</div>`;
+                errorHtml += `<div class="sql-warning-item">• ${warning}</div>`;
             });
         }
         

@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="/src/css/styles.css">
     <link rel="stylesheet" href="/src/css/blog.css">
     <link rel="stylesheet" href="/src/css/blogStyles.css">
+    <link rel="stylesheet" href="/src/css/results.css">
 </head>
 <body>
     <div class="container">
@@ -39,7 +40,8 @@
             <nav class="nav-bar">
                 <a href="/" class="nav-link active" data-route="/">🎮 Practice</a>
                 <a href="/blog" class="nav-link" data-route="/blog">📚 Theory Hub</a>
-                <a href="/blog/quiz/database-design" class="nav-link" data-route="/blog/quiz/database-design">🎯 Quick Quiz</a>
+                <a href="/quick-quiz" class="nav-link" data-route="/quick-quiz">🎯 Quick Quiz</a>
+                <a href="/practice" class="nav-link" data-route="/practice">🧪 Practice</a>
             </nav>
         </div>
 
@@ -148,7 +150,7 @@
             <!-- Level cards will be populated by JavaScript -->
         </div>
 
-        <div id="gameArea" class="game-area">
+        <div id="gameArea" class="game-area" role="main">
             <div class="schema-viewer" id="schemaViewer">
                 <!-- Database schema will be shown here -->
             </div>
@@ -192,6 +194,8 @@
     <script src="/src/data/essentialsLevels.js"></script>
     <script src="/src/data/theoryTopics.js"></script>
     <script src="/src/data/theoryLevels.js"></script>
+    <script src="/src/js/security.js"></script>
+    <script src="/src/js/monitoring.js"></script>
     <script src="/src/js/onboarding.js"></script>
     <script src="/src/js/router.js"></script>
     <script src="/src/js/gameRouter.js"></script>
@@ -200,6 +204,9 @@
     <script src="/src/js/gameState.js"></script>
     <script src="/src/js/sql-formatter.js"></script>
     <script src="/src/js/sql-editor.js"></script>
+    <script src="/src/js/monaco-sql.js"></script>
+    <script src="/src/js/quick-quiz.js"></script>
+    <script src="/src/js/practice-mode.js"></script>
     <script src="/src/js/app.js"></script>
     
     <script>

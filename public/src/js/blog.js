@@ -285,6 +285,8 @@ class BlogSystem {
         const correctAnswers = this.quizState.score;
         const percentage = Math.round((correctAnswers / totalQuestions) * 100);
         const grade = this.calculateGrade(percentage);
+        // Simple XP calc: 5 XP per correct + 10 bonus for >=80%
+        const xpEarned = (correctAnswers * 5) + (percentage >= 80 ? 10 : 0);
 
         mainContent.innerHTML = `
             <div class="quiz-results-container">
@@ -314,6 +316,10 @@ class BlogSystem {
                             <span class="stat-number">${totalQuestions}</span>
                             <span class="stat-label">Total</span>
                         </div>
+                        <div class="stat">
+                             <span class="stat-number">+${xpEarned}</span>
+                             <span class="stat-label">XP Earned</span>
+                        </div>
                     </div>
                 </div>
 
@@ -324,10 +330,44 @@ class BlogSystem {
 
                 <div class="results-actions">
                     <button class="btn-primary" onclick="restartQuiz()">🔄 Retake Quiz</button>
-                    <a href="/blog" class="btn-secondary">← Back to Topics</a>
+                    <a href="/blog" class="btn-secondary" data-route="/blog">← Back to Topics</a>
+                    <button class="btn-secondary" id="next-challenge">Next Challenge →</button>
                 </div>
             </div>
         `;
+
+        // Award achievement for high score
+        if (window.authManager && window.authManager.currentUser && percentage >= 90) {
+            fetch('/api/achievements/award', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ type: 'quiz_high_score', title: 'Quiz Ace (90%+)' })
+            }).catch(()=>{});
+            if (window.app && window.app.showNotification) window.app.showNotification('🏅 Achievement unlocked: Quiz Ace!', 'success');
+        }
+
+        // Update user stats XP locally if available
+        if (window.authManager && window.authManager.userStats) {
+            const beforeLevel = window.authManager.userStats.level || 1;
+            window.authManager.userStats.total_xp = (window.authManager.userStats.total_xp || 0) + xpEarned;
+            // Recompute level client-side to reflect visually (server will sync on next call)
+            const txp = window.authManager.userStats.total_xp;
+            window.authManager.userStats.level = Math.floor(0.1 * Math.sqrt(txp) + 1);
+            window.authManager.updateStatsDisplay(beforeLevel);
+        }
+
+        // Next challenge button cycles to another random quiz
+        const nextBtn = document.getElementById('next-challenge');
+        if (nextBtn) {
+            nextBtn.addEventListener('click', () => {
+                const keys = Object.keys(window.THEORY_QUIZZES || {});
+                if (keys.length) {
+                    const pick = keys[Math.floor(Math.random() * keys.length)];
+                    window.router.navigate(`/blog/quiz/${pick}`);
+                } else {
+                    window.router.navigate('/blog');
+                }
+            });
+        }
     }
 
     // Start a quiz
@@ -336,6 +376,7 @@ class BlogSystem {
         if (!quiz) return;
 
         this.currentQuiz = quiz;
+        this.currentQuizId = quizId;
         this.quizState = {
             currentQuestion: 0,
             score: 0,
@@ -502,7 +543,11 @@ class BlogSystem {
         if (document.getElementById('topic-quiz-progress-fill')) {
             this.showInlineResults();
         } else {
-            window.router.navigate('/blog/quiz/results');
+            if (this.currentQuizId) {
+                window.router.navigate(`/blog/quiz/${this.currentQuizId}/results`);
+            } else {
+                window.router.navigate('/blog');
+            }
         }
     }
 
@@ -542,7 +587,11 @@ class BlogSystem {
     // Start quiz timer
     startQuizTimer(isTopicQuiz = false) {
         const timerSelector = isTopicQuiz ? '#topic-time-remaining' : '#time-remaining';
-        
+        // Reset any previous timer
+        if (this.timerInterval) {
+            clearInterval(this.timerInterval);
+            this.timerInterval = null;
+        }
         this.timerInterval = setInterval(() => {
             this.quizState.timeRemaining--;
             

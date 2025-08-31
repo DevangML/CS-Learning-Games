@@ -1,0 +1,47 @@
+.quiz-results-container {
+  max-width: 900px;
+  margin: 20px auto;
+  padding: 16px;
+}
+.results-header .breadcrumb {
+  color: #667;
+  font-size: 13px;
+  margin-bottom: 6px;
+}
+.results-summary {
+  display: flex;
+  gap: 24px;
+  align-items: center;
+  margin: 16px 0 24px;
+}
+.score-circle {
+  width: 120px;
+  height: 120px;
+  border-radius: 60px;
+  background: linear-gradient(135deg, #e3f2fd, #fff);
+  border: 1px solid #e6e9f0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.score-number { font-size: 28px; font-weight: 700; color: #2a3; }
+.score-label { font-size: 12px; color: #556; margin-top: 4px; }
+.results-stats { display: flex; gap: 16px; }
+.stat { background: #fafbff; border: 1px solid #eef1f7; padding: 10px 12px; border-radius: 8px; text-align: center; }
+.stat-number { font-weight: 700; display:block; }
+.stat-label { color: #556; font-size: 12px; }
+.question-review { margin-top: 18px; }
+.review-item { border: 1px solid #eef1f7; border-left: 4px solid transparent; padding: 12px; border-radius: 8px; margin-bottom: 12px; background: #fff; }
+.review-item.correct { border-left-color: #4CAF50; }
+.review-item.incorrect { border-left-color: #f44336; }
+.review-header { display:flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.question-number { font-weight: 700; }
+.result-icon { font-size: 18px; }
+.review-question { margin: 6px 0; }
+.review-explanation { color: #445; font-size: 13px; }
+.results-actions { display:flex; gap: 12px; margin-top: 16px; }
+
+@media (max-width: 640px) {
+  .results-summary { flex-direction: column; align-items: flex-start; }
+}

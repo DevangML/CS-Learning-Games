@@ -226,8 +226,9 @@ class AuthManager {
         try {
             const response = await fetch('/api/user/stats', { credentials: 'same-origin' });
             if (response.ok) {
+                const prevLevel = this.userStats ? this.userStats.level : 1;
                 this.userStats = await response.json();
-                this.updateStatsDisplay();
+                this.updateStatsDisplay(prevLevel);
                 
                 // Load user progress into game state if available
                 if (window.gameStateManager && window.gameStateManager.loadUserProgress) {
@@ -268,6 +269,9 @@ class AuthManager {
 
         // Offer Demo Mode for quick start
         this.injectDemoModeButton();
+
+        // Show guest/demo local progress if available
+        this.renderGuestProgress();
     }
 
     injectDemoModeButton() {
@@ -325,6 +329,8 @@ class AuthManager {
                 this.showAuthenticatedUI();
                 await this.checkMySQLConnection();
                 this.showDemoWelcome();
+                // Sync any local guest progress to server without duplicating XP
+                await this.syncLocalProgressToServer();
                 // Navigate to default practice view
                 if (window.router) {
                     window.router.navigate('/mode/11');
@@ -338,6 +344,30 @@ class AuthManager {
             this.showNotification('Network error during demo login.', 'error');
         }
     }
+
+    async syncLocalProgressToServer() {
+        try {
+            const saved = localStorage.getItem('sqlQuestProgress');
+            if (!saved) return;
+            const data = JSON.parse(saved);
+            const completed = new Set(data.completedQuestions || []);
+            for (const key of completed) {
+                const [levelIdStr, qIdStr] = key.split('-');
+                const level_id = parseInt(levelIdStr, 10);
+                const question_id = parseInt(qIdStr, 10);
+                if (Number.isFinite(level_id) && Number.isFinite(question_id)) {
+                    await fetch('/api/user/progress', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ level_id, question_id, completed: true, xp_earned: 0, hints_used: 0 })
+                    });
+                }
+            }
+        } catch (e) {
+            console.warn('Failed to sync local progress:', e);
+        }
+    }
+
 
     showDemoWelcome() {
         const welcome = document.createElement('div');
@@ -425,13 +455,33 @@ class AuthManager {
         document.getElementById('levelSelector').style.display = 'grid';
     }
 
-    updateStatsDisplay() {
+    updateStatsDisplay(prevLevel) {
         if (!this.userStats) return;
 
-        document.getElementById('totalXP').textContent = this.userStats.total_xp || 0;
-        document.getElementById('currentStreak').textContent = this.userStats.current_streak || 0;
-        document.getElementById('streakShields').textContent = this.userStats.streak_shields || 0;
-        document.getElementById('userLevel').textContent = `Level ${this.userStats.level || 1}`;
+        const totalXpEl = document.getElementById('totalXP');
+        if (totalXpEl) totalXpEl.textContent = this.userStats.total_xp || 0;
+        const streakEl = document.getElementById('currentStreak');
+        if (streakEl) streakEl.textContent = this.userStats.current_streak || 0;
+        const shieldsEl = document.getElementById('streakShields');
+        if (shieldsEl) shieldsEl.textContent = this.userStats.streak_shields || 0;
+        const levelEl = document.getElementById('userLevel');
+        const level = this.userStats.level || 1;
+        if (levelEl) levelEl.textContent = `Level ${level}`;
+
+        // Animate progress bar
+        const progressBar = document.getElementById('progressBar');
+        if (progressBar) {
+            progressBar.style.transition = 'width 0.6s ease';
+        }
+
+        // Level-up animation
+        if (prevLevel && level > prevLevel) {
+            const anim = document.createElement('div');
+            anim.style.cssText = 'position:fixed;top:20px;left:50%;transform:translateX(-50%);background:#4CAF50;color:#fff;padding:10px 16px;border-radius:8px;z-index:10000;box-shadow:0 8px 24px rgba(0,0,0,0.2)';
+            anim.textContent = `🏆 Level Up! You reached Level ${level}`;
+            document.body.appendChild(anim);
+            setTimeout(() => anim.remove(), 2000);
+        }
     }
 
     async loadDailyMissions() {
@@ -783,31 +833,23 @@ window.startDemoMode = async () => {
 };
 
 window.logout = async () => {
+    const goLogin = () => window.location.replace('/index.html');
     try {
-        // Show loading state
         if (window.authManager) {
             window.authManager.showLoading('Logging out...');
         }
-        
         await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' });
-        
-        // Clear any cached user data
         if (window.authManager) {
             window.authManager.currentUser = null;
             window.authManager.userStats = null;
         }
-        
-        // Clear any game state
         if (window.gameStateManager) {
             window.gameStateManager.clearState();
         }
-        
-        // Redirect to base route
-        window.location.href = '/';
+        goLogin();
     } catch (error) {
         console.error('Logout failed:', error);
-        // Even if logout fails, redirect to base route
-        window.location.href = '/';
+        goLogin();
     }
 };
 
@@ -871,5 +913,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         // Show authentication UI as fallback
         authManager.showAuthenticationUI();
     }
+
 });
 // moved to public/src for Next.js
