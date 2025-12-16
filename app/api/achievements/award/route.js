@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
-import { getAuthUser } from '../../../../../lib/api-helpers';
-import { addAchievement } from '../../../../../lib/vercel-kv';
+import { getAuthUser } from '../../../../lib/api-helpers';
+import { addAchievement } from '../../../../lib/vercel-kv';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
